@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maybank | Swipe & Save Challenge</title>
+  <style>
+    :root {
+      --maybank-yellow: #FFC800;
+      --maybank-black: #111111;
+      --bg-gray: #F4F5F7;
+      --card-white: #FFFFFF;
+      --text-muted: #666666;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-gray);
+      color: var(--maybank-black);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-white);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      min-height: 600px;
+    }
+
+    /* Header */
+    .header {
+      background-color: var(--maybank-yellow);
+      padding: 20px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 0.5px;
+      border-bottom: 3px solid var(--maybank-black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .header span {
+      background: var(--maybank-black);
+      color: var(--maybank-yellow);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    .content-zone {
+      padding: 24px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Screen 1: Role Selection */
+    .title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 16px;
+      border-radius: 12px;
+      border: 2px solid var(--maybank-black);
+      background: white;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn:hover {
+      background-color: var(--maybank-yellow);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background-color: var(--maybank-yellow);
+      color: var(--maybank-black);
+    }
+
+    /* Screen 2: Scenario Card */
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #E0E0E0;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--maybank-black);
+      width: 20%;
+      transition: width 0.3s ease;
+    }
+
+    .scenario-card {
+      background: #FAFAFA;
+      border: 2px solid #EEEEEE;
+      border-radius: 16px;
+      padding: 24px;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .scenario-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--maybank-black);
+      line-height: 1.4;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-choice {
+      padding: 16px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--maybank-black);
+      background: white;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-left { border-color: #E53935; color: #C62828; }
+    .btn-left:hover { background: #FFEBEE; }
+
+    .btn-right { border-color: #43A047; color: #2E7D32; }
+    .btn-right:hover { background: #E8F5E9; }
+
+    /* Screen 3: Result */
+    .persona-badge {
+      align-self: center;
+      background: var(--maybank-yellow);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      border: 1.5px solid var(--maybank-black);
+      text-transform: uppercase;
+    }
+
+    .persona-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .persona-desc {
+      font-size: 0.95rem;
+      color: #444;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .recommendation-box {
+      background: #FFFDE7;
+      border: 2px dashed var(--maybank-yellow);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .recommendation-box h4 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      color: #555;
+      margin-bottom: 4px;
+    }
+
+    .recommendation-box p {
+      font-weight: 700;
+      color: var(--maybank-black);
+      font-size: 1rem;
+    }
+
+    .code-box {
+      background: var(--maybank-black);
+      color: var(--maybank-yellow);
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      font-family: monospace;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header -->
+    <div class="header">
+      MAYBANK <span>SWIPE & SAVE</span>
+    </div>
+
+    <div class="content-zone">
+      
+      <!-- VIEW 1: Role Selection -->
+      <div id="view-role" class="view active">
+        <h1 class="title">What's Your Financial Persona?</h1>
+        <p class="subtitle">Take the 90-second challenge and win instant rewards at our booth!</p>
+        
+        <div class="btn-group">
+          <button class="btn" onclick="startQuiz('student')">
+            🎓 Student Mode <span>→</span>
+          </button>
+          <button class="btn" onclick="startQuiz('lecturer')">
+            💼 Lecturer / Staff Mode <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 2: Scenario Cards -->
+      <div id="view-quiz" class="view">
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div class="scenario-card">
+          <p id="scenario-text" class="scenario-text">Loading scenario...</p>
+        </div>
+
+        <div class="choice-grid">
+          <button class="btn-choice btn-left" onclick="answer(false)">
+            <span>👈 SKIP / SAVE</span>
+            <small id="left-label">Pass</small>
+          </button>
+          <button class="btn-choice btn-right" onclick="answer(true)">
+            <span>SPEND / INVEST 👉</span>
+            <small id="right-label">Go For It</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 3: Persona Result -->
+      <div id="view-result" class="view">
+        <span class="persona-badge">Your Result</span>
+        <h1 id="persona-title" class="persona-title">Calculating...</h1>
+        <p id="persona-desc" class="persona-desc">Analyzing your financial choices...</p>
+
+        <div class="recommendation-box">
+          <h4>💡 Recommended Maybank Feature:</h4>
+          <p id="maybank-feature">MAE App Feature</p>
+        </div>
+
+        <div>
+          <p style="text-align:center; font-size: 0.85rem; color: #666;">Show this code to booth staff to spin the Maybank Reward Wheel!</p>
+          <div id="claim-code" class="code-box">MB-0000</div>
+        </div>
+
+        <button class="btn btn-primary" onclick="resetQuiz()">
+          🔄 Play Again
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Scenarios Dataset
+    const scenarios = {
+      student: [
+        { text: "Your friends invite you for an RM18 artisan matcha bobba drink.", left: "Skip & brew coffee in room", right: "Treat yourself!" },
+        { text: "You have RM100 left in your allowance at the end of the month.", left: "Lock into savings pocket", right: "Keep in active balance" },
+        { text: "A concert ticket sale drops for your favorite band (RM250).", left: "Skip & watch clips online", right: "Buy using Buy-Now-Pay-Later" },
+        { text: "You want to start growing your small savings.", left: "Put money in Fixed Deposit", right: "Try Goal-Based Investment" },
+        { text: "Online shopping sale alert: 50% off sneakers you like.", left: "Ignore & close app", right: "Check out immediately" }
+      ],
+      lecturer: [
+        { text: "Tax filing season is approaching.", left: "Max out tax relief deductions", right: "File basic standard return" },
+        { text: "Emergency fund allocation strategy.", left: "Keep liquid in savings account", right: "Put in high-yield Unit Trust" },
+        { text: "Planning for long-term wealth growth.", left: "Conservative Fixed Deposit", right: "Diversified Investment Portfolio" },
+        { text: "Managing monthly recurring bills & utilities.", left: "Manual manual bank transfers", right: "Auto-debit / Credit Card rewards" },
+        { text: "Evaluating travel insurance for university conference.", left: "Skip optional coverage", right: "Purchase comprehensive plan" }
+      ]
+    };
+
+    // Personas Dataset
+    const personas = [
+      {
+        title: "The Fortress Saver 🏰",
+        desc: "You prioritize safety and strict budgeting above all else. Your disciplined approach keeps you financially secure!",
+        feature: "MAE Tabung Feature (Automate your savings goals effortlessly)"
+      },
+      {
+        title: "The Calculated Strategist 🧠",
+        desc: "You balance enjoyment with smart money moves. You know when to spend and when to grow your wealth.",
+        feature: "Maybank Goal-Based Investment (Start investing from just RM10)"
+      },
+      {
+        title: "The Impulsive Optimizer ⚡",
+        desc: "You love convenience and current trends! With automated tools, you can enjoy life while keeping savings on track.",
+        feature: "MAE Auto-Save & Cashback Promo Deals"
+      }
+    ];
+
+    // State Variables
+    let currentRole = 'student';
+    let currentIndex = 0;
+    let spendPoints = 0;
+
+    // DOM Elements
+    const viewRole = document.getElementById('view-role');
+    const viewQuiz = document.getElementById('view-quiz');
+    const viewResult = document.getElementById('view-result');
+
+    function startQuiz(role) {
+      currentRole = role;
+      currentIndex = 0;
+      spendPoints = 0;
+
+      viewRole.classList.remove('active');
+      viewQuiz.classList.add('active');
+      
+      loadScenario();
+    }
+
+    function loadScenario() {
+      const currentSet = scenarios[currentRole];
+      const card = currentSet[currentIndex];
+
+      document.getElementById('scenario-text').innerText = card.text;
+      document.getElementById('left-label').innerText = card.left;
+      document.getElementById('right-label').innerText = card.right;
+
+      // Update progress bar
+      const progressPct = ((currentIndex + 1) / currentSet.length) * 100;
+      document.getElementById('progress-fill').style.width = progressPct + '%';
+    }
+
+    function answer(isSpendRight) {
+      if (isSpendRight) spendPoints++;
+
+      currentIndex++;
+      const currentSet = scenarios[currentRole];
+
+      if (currentIndex < currentSet.length) {
+        loadScenario();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      viewQuiz.classList.remove('active');
+      viewResult.classList.add('active');
+
+      let persona;
+      if (spendPoints <= 1) {
+        persona = personas[0]; // Saver
+      } else if (spendPoints <= 3) {
+        persona = personas[1]; // Strategist
+      } else {
+        persona = personas[2]; // Optimizer / Spender
+      }
+
+      document.getElementById('persona-title').innerText = persona.title;
+      document.getElementById('persona-desc').innerText = persona.desc;
+      document.getElementById('maybank-feature').innerText = persona.feature;
+
+      // Generate random redemption code for booth staff
+      const randomCode = "MB-" + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('claim-code').innerText = randomCode;
+    }
+
+    function resetQuiz() {
+      viewResult.classList.remove('active');
+      viewRole.classList.add('active');
+    }
+  </script>
+</body>
+</html>
