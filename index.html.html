@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Maybank | Swipe & Save Challenge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --maybank-yellow: #FFC800;
+      --maybank-gold: #FFD700;
+      --maybank-dark-gold: #E6B300;
+      --bg-dark: #0B0D10;
+      --bg-card: #15181F;
+      --bg-elevated: #1E212B;
+      --border-subtle: #2A2E3A;
+      --border-glow: rgba(255, 200, 0, 0.3);
+      --text-main: #FFFFFF;
+      --text-muted: #8B92A5;
+      --accent-red: #FF4757;
+      --accent-green: #2ED573;
+      --accent-blue: #1E90FF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(255, 200, 0, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 100%, rgba(255, 200, 0, 0.04) 0%, transparent 40%);
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      height: 100vh;
+      max-height: 900px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 60px rgba(0,0,0,0.5);
+    }
+
+    @media (min-width: 480px) {
+      .app-container {
+        border-radius: 28px;
+        height: 90vh;
+        box-shadow: 0 25px 80px rgba(0,0,0,0.7), 0 0 40px rgba(255,200,0,0.06);
+      }
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      background: linear-gradient(180deg, rgba(26,29,36,0.95) 0%, rgba(18,20,25,0.98) 100%);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,200,0,0.12);
+      backdrop-filter: blur(12px);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo {
+      width: 32px;
+      height: 32px;
+      background: var(--maybank-yellow);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.7rem;
+      color: #000;
+      box-shadow: 0 0 12px rgba(255,200,0,0.4);
+    }
+
+    .header-text {
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+      color: var(--text-main);
+    }
+
+    .header-text span {
+      color: var(--maybank-yellow);
+    }
+
+    .header-tag {
+      background: rgba(255,200,0,0.12);
+      color: var(--maybank-yellow);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border: 1px solid rgba(255,200,0,0.25);
+    }
+
+    /* ===== CONTENT ZONE ===== */
+    .content-zone {
+      flex-grow: 1;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      scrollbar-width: none;
+      position: relative;
+    }
+    .content-zone::-webkit-scrollbar { display: none; }
+
+    /* ===== VIEW SYSTEM ===== */
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      flex-grow: 1;
+      justify-content: center;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255,200,0,0.2); }
+      50% { box-shadow: 0 0 40px rgba(255,200,0,0.4); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+
+    /* ===== VIEW 1: LANDING ===== */
+    .landing-hero {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .landing-icon {
+      font-size: 3.5rem;
+      margin-bottom: 16px;
+      animation: float 3s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    .title {
+      font-size: 1.8rem;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFC800 50%, #FFD700 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+      max-width: 320px;
+      margin: 0 auto 24px;
+    }
+
+    .event-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,200,0,0.08);
+      border: 1px solid rgba(255,200,0,0.2);
+      padding: 10px 18px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      color: var(--maybank-yellow);
+      font-weight: 700;
+      margin: 0 auto 28px;
+    }
+
+    .event-badge .dot {
+      width: 8px;
+      height: 8px;
+      background: var(--maybank-yellow);
+      border-radius: 50%;
+      animation: pulse-glow 2s infinite;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .btn-role {
+      padding: 20px 22px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border-subtle);
+      background: linear-gradient(145deg, #1E212B 0%, #181A22 100%);
+      color: var(--text-main);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-role::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,200,0,0.05), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 3s infinite;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .btn-role:hover::before, .btn-role:active::before {
+      opacity: 1;
+    }
+
+    .btn-role:hover, .btn-role:active {
+      border-color: var(--maybank-yellow);
+      transform: translateY(-3px) scale(1.01);
+      box-shadow: 0 8px 30px rgba(255, 200, 0, 0.15);
+    }
+
+    .btn-role .role-icon {
+      font-size: 1.4rem;
+    }
+
+    .btn-role .role-arrow {
+      color: var(--maybank-yellow);
+      font-size: 1.3rem;
+      transition: transform 0.3s;
+    }
+
+    .btn-role:hover .role-arrow {
+      transform: translateX(4px);
+    }
+
+    .role-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .role-meta small {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ===== VIEW 2: QUIZ ===== */
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .quiz-counter {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .quiz-counter span {
+      color: var(--maybank-yellow);
+      font-size: 1.1rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #252932;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--maybank-yellow) 0%, var(--maybank-gold) 100%);
+      width: 0%;
+      transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 12px rgba(255, 200, 0, 0.4);
+      border-radius: 10px;
+    }
+
+    .scenario-wrapper {
+      position: relative;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      touch-action: pan-y;
+    }
+
+    .scenario-card {
+      background: linear-gradient(145deg, #1E212B 0%, #181A22 100%);
+      border: 1.5px solid #2E3240;
+      border-radius: 24px;
+      padding: 32px 24px;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
+                  border-color 0.3s ease, 
+                  box-shadow 0.3s ease,
+                  opacity 0.3s ease;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04);
+      user-select: none;
+      cursor: grab;
+    }
+
+    .scenario-card:active {
+      cursor: grabbing;
+    }
+
+    .scenario-card.swipe-left {
+      transform: rotate(-6deg) translateX(-60px) scale(0.92);
+      opacity: 0.4;
+      border-color: var(--accent-red);
+      box-shadow: 0 0 40px rgba(255, 71, 87, 0.2);
+    }
+
+    .scenario-card.swipe-right {
+      transform: rotate(6deg) translateX(60px) scale(0.92);
+      opacity: 0.4;
+      border-color: var(--accent-green);
+      box-shadow: 0 0 40px rgba(46, 213, 115, 0.2);
+    }
+
+    .scenario-card.enter {
+      animation: cardEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(20px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .scenario-category {
+      display: inline-block;
+      background: rgba(255,200,0,0.1);
+      color: var(--maybank-yellow);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255,200,0,0.2);
+    }
+
+    .scenario-text {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.5;
+    }
+
+    .scenario-amount {
+      display: inline-block;
+      background: rgba(255,255,255,0.06);
+      padding: 6px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      color: var(--maybank-yellow);
+      font-weight: 700;
+      margin-top: 14px;
+      border: 1px solid rgba(255,200,0,0.15);
+    }
+
+    .swipe-hint {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 16px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    .swipe-hint span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .btn-choice {
+      padding: 18px 14px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border-subtle);
+      background: linear-gradient(145deg, #1A1D26 0%, #14161E 100%);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .btn-choice .choice-emoji {
+      font-size: 1.6rem;
+      transition: transform 0.3s;
+    }
+
+    .btn-choice:hover .choice-emoji {
+      transform: scale(1.15);
+    }
+
+    .btn-choice .choice-label {
+      color: var(--text-main);
+      font-size: 0.9rem;
+    }
+
+    .btn-choice .choice-sub {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.72rem;
+      line-height: 1.3;
+    }
+
+    .btn-left {
+      border-color: rgba(255, 71, 87, 0.25);
+    }
+
+    .btn-left:hover, .btn-left:active {
+      background: rgba(255, 71, 87, 0.08);
+      border-color: var(--accent-red);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 71, 87, 0.15);
+    }
+
+    .btn-right {
+      border-color: rgba(46, 213, 115, 0.25);
+    }
+
+    .btn-right:hover, .btn-right:active {
+      background: rgba(46, 213, 115, 0.08);
+      border-color: var(--accent-green);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(46, 213, 115, 0.15);
+    }
+
+    /* ===== VIEW 3: RESULT ===== */
+    .result-hero {
+      text-align: center;
+      animation: fadeInUp 0.6s 0.1s both;
+    }
+
+    .persona-icon {
+      font-size: 4rem;
+      margin-bottom: 12px;
+      display: inline-block;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .persona-badge {
+      align-self: center;
+      background: rgba(255, 200, 0, 0.1);
+      color: var(--maybank-yellow);
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 0.75rem;
+      border: 1px solid rgba(255, 200, 0, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+
+    .persona-title {
+      font-size: 1.7rem;
+      font-weight: 900;
+      text-align: center;
+      color: #FFFFFF;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .persona-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.6;
+      max-width: 340px;
+      margin: 0 auto 20px;
+    }
+
+    .trait-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .trait-pill {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .recommendation-box {
+      background: linear-gradient(145deg, rgba(255,200,0,0.06) 0%, rgba(255,200,0,0.02) 100%);
+      border: 1.5px dashed rgba(255, 200, 0, 0.25);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 8px;
+      animation: fadeInUp 0.6s 0.3s both;
+    }
+
+    .recommendation-box h4 {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--maybank-yellow);
+      margin-bottom: 8px;
+      letter-spacing: 1.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .recommendation-box p {
+      font-weight: 700;
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .recommendation-box .feature-tag {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(255,200,0,0.12);
+      color: var(--maybank-yellow);
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    /* Reward Wheel Section */
+    .wheel-section {
+      text-align: center;
+      padding: 16px 0;
+      animation: fadeInUp 0.6s 0.5s both;
+    }
+
+    .wheel-container {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 0 auto 16px;
+    }
+
+    .wheel {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      border: 4px solid var(--maybank-yellow);
+      box-shadow: 0 0 30px rgba(255,200,0,0.2), inset 0 0 20px rgba(0,0,0,0.5);
+      transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    }
+
+    .wheel-segment {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      transform-origin: 100% 100%;
+      left: 0;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-segment span {
+      position: absolute;
+      left: 60%;
+      top: 70%;
+      transform: rotate(45deg);
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #000;
+      white-space: nowrap;
+    }
+
+    .wheel-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 50px;
+      height: 50px;
+      background: var(--maybank-yellow);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.7rem;
+      color: #000;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      z-index: 5;
+      border: 3px solid var(--bg-card);
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 20px solid var(--maybank-yellow);
+      z-index: 10;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+
+    .wheel-btn {
+      padding: 14px 36px;
+      border-radius: 50px;
+      border: none;
+      background: var(--maybank-yellow);
+      color: #000;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(255, 200, 0, 0.3);
+      letter-spacing: 0.5px;
+    }
+
+    .wheel-btn:hover, .wheel-btn:active {
+      background: var(--maybank-gold);
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 8px 30px rgba(255, 200, 0, 0.5);
+    }
+
+    .wheel-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .wheel-result {
+      margin-top: 12px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--maybank-yellow);
+      min-height: 28px;
+    }
+
+    /* Claim Code */
+    .claim-section {
+      background: linear-gradient(145deg, #0D0F14 0%, #15181F 100%);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      animation: fadeInUp 0.6s 0.7s both;
+    }
+
+    .claim-section p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .code-box {
+      background: #000000;
+      border: 2px solid rgba(255,200,0,0.3);
+      color: var(--maybank-yellow);
+      padding: 16px;
+      border-radius: 14px;
+      text-align: center;
+      font-family: 'SF Mono', monospace;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 0 20px rgba(255,200,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .code-box::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%; right: 0; bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,200,0,0.1), transparent);
+      animation: shimmer 2.5s infinite;
+    }
+
+    .qr-placeholder {
+      width: 80px;
+      height: 80px;
+      background: rgba(255,255,255,0.05);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 12px;
+      margin: 12px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .btn-action {
+      padding: 16px;
+      border-radius: 16px;
+      border: none;
+      background: var(--maybank-yellow);
+      color: #000000;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 20px rgba(255, 200, 0, 0.3);
+      margin-top: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-action:hover, .btn-action:active {
+      background: var(--maybank-gold);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(255, 200, 0, 0.5);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1.5px solid var(--border-subtle);
+      color: var(--text-muted);
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-muted);
+      color: var(--text-main);
+      background: rgba(255,255,255,0.03);
+    }
+
+    /* Confetti */
+    .confetti-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 100;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px; height: 10px;
+      animation: confetti-fall 3s ease-out forwards;
+    }
+
+    @keyframes confetti-fall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Particles background */
+    .particles {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 3px; height: 3px;
+      background: var(--maybank-yellow);
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: particle-float 8s infinite ease-in-out;
+    }
+
+    @keyframes particle-float {
+      0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 0.3; }
+      90% { opacity: 0.3; }
+      50% { transform: translateY(-40px) translateX(20px); }
+    }
+
+    /* Responsive tweaks */
+    @media (max-height: 700px) {
+      .scenario-card { min-height: 180px; padding: 24px 20px; }
+      .title { font-size: 1.5rem; }
+      .landing-icon { font-size: 2.8rem; }
+      .wheel-container, .wheel { width: 180px; height: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Floating particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-brand">
+        <div class="header-logo">M</div>
+        <div class="header-text">MAYBANK <span>Swipe & Save</span></div>
+      </div>
+      <div class="header-tag">Booth Challenge</div>
+    </div>
+
+    <div class="content-zone">
+
+      <!-- VIEW 1: Landing / Role Selection -->
+      <div id="view-role" class="view active">
+        <div class="landing-hero">
+          <div class="landing-icon">💰</div>
+          <h1 class="title">Discover Your<br>Financial Persona</h1>
+          <p class="subtitle">Swipe through real-life money scenarios and unlock your Maybank financial personality in 60 seconds!</p>
+
+          <div class="event-badge">
+            <div class="dot"></div>
+            <span>Live at Maybank Booth — Spin to Win!</span>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn-role" onclick="startQuiz('student')">
+            <div class="role-meta">
+              <span class="role-icon">🎓</span>
+              <div>
+                <div class="choice-label">Student Mode</div>
+                <small>Allowance, part-time & campus life</small>
+              </div>
+            </div>
+            <span class="role-arrow">→</span>
+          </button>
+
+          <button class="btn-role" onclick="startQuiz('lecturer')">
+            <div class="role-meta">
+              <span class="role-icon">💼</span>
+              <div>
+                <div class="choice-label">Lecturer / Staff Mode</div>
+                <small>Tax, investments & wealth planning</small>
+              </div>
+            </div>
+            <span class="role-arrow">→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 2: Quiz / Scenario Cards -->
+      <div id="view-quiz" class="view">
+        <div class="quiz-header">
+          <div class="quiz-counter">Question <span id="q-current">1</span> / <span id="q-total">7</span></div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">Swipe or tap to choose</div>
+        </div>
+
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div class="scenario-wrapper" id="scenario-wrapper">
+          <div id="scenario-card" class="scenario-card enter">
+            <div class="scenario-category" id="scenario-cat">Daily Spending</div>
+            <p id="scenario-text" class="scenario-text">Loading scenario...</p>
+            <div class="scenario-amount" id="scenario-amount">RM 0.00</div>
+          </div>
+
+          <div class="swipe-hint">
+            <span>👈 Swipe Left</span>
+            <span>Swipe Right 👉</span>
+          </div>
+        </div>
+
+        <div class="choice-grid">
+          <button class="btn-choice btn-left" onclick="answer(false)">
+            <span class="choice-emoji">🛡️</span>
+            <span class="choice-label" id="left-label">Save / Skip</span>
+            <small class="choice-sub" id="left-sub">Protect your wallet</small>
+          </button>
+          <button class="btn-choice btn-right" onclick="answer(true)">
+            <span class="choice-emoji">⚡</span>
+            <span class="choice-label" id="right-label">Spend / Invest</span>
+            <small class="choice-sub" id="right-sub">Go for it</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 3: Persona Result -->
+      <div id="view-result" class="view">
+        <div class="result-hero">
+          <div class="persona-icon" id="persona-icon">🎯</div>
+          <span class="persona-badge">Your Financial Persona</span>
+          <h1 id="persona-title" class="persona-title">Calculating...</h1>
+          <p id="persona-desc" class="persona-desc">Analyzing your choices...</p>
+
+          <div class="trait-pills" id="trait-pills">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+
+        <div class="recommendation-box">
+          <h4>💡 Recommended For You</h4>
+          <p id="maybank-feature">Maybank Feature</p>
+          <span class="feature-tag" id="feature-tag">MAE App</span>
+        </div>
+
+        <!-- Reward Wheel -->
+        <div class="wheel-section">
+          <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:12px;font-weight:600;">🎡 Spin the Maybank Reward Wheel!</p>
+
+          <div class="wheel-container">
+            <div class="wheel-pointer"></div>
+            <div class="wheel" id="reward-wheel">
+              <!-- Segments generated by JS -->
+            </div>
+            <div class="wheel-center">GO</div>
+          </div>
+
+          <button class="wheel-btn" id="spin-btn" onclick="spinWheel()">SPIN NOW</button>
+          <div class="wheel-result" id="wheel-result"></div>
+        </div>
+
+        <div class="claim-section">
+          <p>📱 Show this code to booth staff to claim your prize!</p>
+          <div id="claim-code" class="code-box">MB-0000</div>
+          <div class="qr-placeholder">📋</div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:8px;">
+          <button class="btn-action" style="flex:1;" onclick="resetQuiz()">🔄 Play Again</button>
+          <button class="btn-action btn-secondary" style="flex:1;" onclick="shareResult()">📤 Share</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Confetti container -->
+  <div class="confetti-container" id="confetti"></div>
+
+  <script>
+    // ===================== DATA =====================
+    const scenarios = {
+      student: [
+        { 
+          text: "Your friends invite you for an artisan matcha boba drink after class.", 
+          amount: "RM 18.00",
+          category: "Daily Spending",
+          left: "Brew instant coffee in room", 
+          leftSub: "Save RM18 for the week",
+          right: "Treat yourself!",
+          rightSub: "Social bonding matters"
+        },
+        { 
+          text: "End of month: You have RM100 left from your allowance.", 
+          amount: "RM 100.00",
+          category: "Savings Habit",
+          left: "Lock into MAE Tabung", 
+          leftSub: "Start an emergency fund",
+          right: "Keep in active balance",
+          rightSub: "Flexibility for needs"
+        },
+        { 
+          text: "A limited concert ticket sale drops for your favourite artist.", 
+          amount: "RM 250.00",
+          category: "Lifestyle",
+          left: "Skip & watch clips online", 
+          leftSub: "Avoid debt, save instead",
+          right: "Buy using SPayLater",
+          rightSub: "Experience > money"
+        },
+        { 
+          text: "You want to start growing your small savings from tutoring.", 
+          amount: "RM 500.00",
+          category: "Investment",
+          left: "Fixed Deposit (3.5% p.a.)", 
+          leftSub: "Guaranteed, zero risk",
+          right: "Goal-Based Investment",
+          rightSub: "Higher returns, some risk"
+        },
+        { 
+          text: "Online shopping sale: 50% off sneakers you've been eyeing.", 
+          amount: "RM 120.00",
+          category: "Impulse Buy",
+          left: "Close the app immediately", 
+          leftSub: "Avoid lifestyle inflation",
+          right: "Check out now!",
+          rightSub: "50% off is a steal"
+        },
+        { 
+          text: "Your laptop battery dies. A new one costs RM280, repair is RM80.", 
+          amount: "RM 80 - 280",
+          category: "Smart Spending",
+          left: "Repair the battery", 
+          leftSub: "Extend life, save RM200",
+          right: "Buy brand new laptop",
+          rightSub: "Better specs, future-proof"
+        },
+        { 
+          text: "Part-time gig pays RM300. You could spend it or invest it.", 
+          amount: "RM 300.00",
+          category: "Wealth Building",
+          left: "Auto-transfer to Tabung", 
+          leftSub: "Pay yourself first",
+          right: "Spend on experiences",
+          rightSub: "Youth is for living"
+        }
+      ],
+      lecturer: [
+        { 
+          text: "Tax filing season is here. You have RM2,400 unclaimed relief room.", 
+          amount: "RM 2,400",
+          category: "Tax Planning",
+          left: "Max out PRS & EPF i-Saraan", 
+          leftSub: "Reduce taxable income",
+          right: "File standard return",
+          rightSub: "Keep cash liquid"
+        },
+        { 
+          text: "You need to park 6 months of emergency funds.", 
+          amount: "RM 15,000",
+          category: "Emergency Fund",
+          left: "High-yield savings (4% p.a.)", 
+          leftSub: "Liquid & safe",
+          right: "Diversified Unit Trust",
+          rightSub: "Higher yield, some risk"
+        },
+        { 
+          text: "Planning for long-term wealth growth over 10+ years.", 
+          amount: "Portfolio",
+          category: "Wealth Growth",
+          left: "Conservative Fixed Deposit", 
+          leftSub: "Capital guaranteed",
+          right: "Maybank Investment Portfolio",
+          rightSub: "Stocks + bonds mix"
+        },
+        { 
+          text: "Managing monthly recurring bills, utilities & subscriptions.", 
+          amount: "Monthly",
+          category: "Cashflow",
+          left: "Manual bank transfers", 
+          leftSub: "Full control every month",
+          right: "Auto-debit + Credit Card",
+          rightSub: "Earn cashback & points"
+        },
+        { 
+          text: "Travelling to an overseas university conference next month.", 
+          amount: "Trip Cost",
+          category: "Protection",
+          left: "Skip travel insurance", 
+          leftSub: "Save a few hundred ringgit",
+          right: "Comprehensive Takaful plan",
+          rightSub: "Medical + cancellation cover"
+        },
+        { 
+          text: "You receive a RM5,000 bonus from a research grant.", 
+          amount: "RM 5,000",
+          category: "Windfall",
+          left: "50/30/20 split (Save/Invest/Spend)", 
+          leftSub: "Disciplined allocation",
+          right: "Upgrade home office + holiday",
+          rightSub: "Reward your hard work"
+        },
+        { 
+          text: "Considering a second income stream through digital investments.", 
+          amount: "Side Income",
+          category: "Digital Wealth",
+          left: "Maybank M2U Tabung Haji link", 
+          leftSub: "Halal, steady growth",
+          right: "Maybank Trade / Robo-Advisor",
+          rightSub: "Aggressive digital growth"
+        }
+      ]
+    };
+
+    const personas = [
+      {
+        title: "The Fortress Saver 🏰",
+        icon: "🏰",
+        desc: "You build your wealth like a fortress — one disciplined brick at a time. Security and long-term stability are your north stars. Every ringgit has a purpose, and you sleep well knowing your future is protected.",
+        feature: "MAE Tabung — Automate your savings goals with round-ups and scheduled transfers. Set it and forget it.",
+        featureTag: "MAE App",
+        traits: ["Disciplined", "Risk-Averse", "Future-Focused", "Emergency-Ready"]
+      },
+      {
+        title: "The Balanced Strategist ⚖️",
+        icon: "⚖️",
+        desc: "You know life is meant to be lived AND planned for. You make every ringgit work twice as hard — enjoying today while quietly compounding wealth for tomorrow. Master of the middle path.",
+        feature: "Maybank Goal-Based Investment — Start from just RM10. Auto-invest monthly into a diversified portfolio tailored to your risk appetite.",
+        featureTag: "Maybank Invest",
+        traits: ["Balanced", "Smart Spender", "Growth-Oriented", "Planner"]
+      },
+      {
+        title: "The Growth Hustler 🚀",
+        icon: "🚀",
+        desc: "You see money as fuel, not furniture. You're willing to take calculated risks for outsized returns. Your mindset is: 'The best time to invest was yesterday. The second best is now.'",
+        feature: "Maybank Trade + Robo-Advisor — Full digital investing with AI-powered portfolio management and real-time market access.",
+        featureTag: "Maybank Trade",
+        traits: ["Ambitious", "Risk-Tolerant", "Opportunistic", "Digital-First"]
+      },
+      {
+        title: "The Impulse Optimizer ⚡",
+        icon: "⚡",
+        desc: "You live in the moment and value experiences over everything. While your spontaneity is infectious, smart automation can help you save without even thinking about it.",
+        feature: "MAE Auto-Save + Cashback Rewards — Every spend rounds up to savings. Plus earn cashback on dining, shopping & Grab rides.",
+        featureTag: "MAE Rewards",
+        traits: ["Spontaneous", "Experience-Driven", "Social", "Optimistic"]
+      }
+    ];
+
+    const wheelPrizes = [
+      { label: "RM5 Grab Voucher", color: "#FFC800", text: "#000" },
+      { label: "MAE Sticker Pack", color: "#FF6B6B", text: "#FFF" },
+      { label: "Try Again!", color: "#2E3240", text: "#FFF" },
+      { label: "RM10 Touch 'n Go", color: "#4ECDC4", text: "#000" },
+      { label: "Maybank Tote Bag", color: "#FFD93D", text: "#000" },
+      { label: "Mystery Prize!", color: "#FF4757", text: "#FFF" },
+      { label: "RM20 Shopee Voucher", color: "#FFC800", text: "#000" },
+      { label: "MAE Keychain", color: "#6C5CE7", text: "#FFF" }
+    ];
+
+    // ===================== STATE =====================
+    let currentRole = 'student';
+    let currentIndex = 0;
+    let spendPoints = 0;
+    let isSpinning = false;
+
+    // ===================== DOM =====================
+    const viewRole = document.getElementById('view-role');
+    const viewQuiz = document.getElementById('view-quiz');
+    const viewResult = document.getElementById('view-result');
+    const cardEl = document.getElementById('scenario-card');
+    const wrapperEl = document.getElementById('scenario-wrapper');
+
+    // ===================== INIT =====================
+    function initParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 15; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.top = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 8 + 's';
+        p.style.animationDuration = (6 + Math.random() * 6) + 's';
+        container.appendChild(p);
+      }
+    }
+    initParticles();
+
+    function buildWheel() {
+      const wheel = document.getElementById('reward-wheel');
+      const segAngle = 360 / wheelPrizes.length;
+      wheel.innerHTML = '';
+
+      wheelPrizes.forEach((prize, i) => {
+        const seg = document.createElement('div');
+        seg.className = 'wheel-segment';
+        seg.style.transform = `rotate(${i * segAngle}deg)`;
+        seg.style.background = `conic-gradient(from 0deg, ${prize.color} 0deg, ${prize.color} ${segAngle}deg, transparent ${segAngle}deg)`;
+        seg.style.clipPath = `polygon(100% 0, 100% 100%, 0 100%)`;
+
+        const label = document.createElement('span');
+        label.innerText = prize.label;
+        label.style.color = prize.text;
+        label.style.transform = `rotate(${segAngle/2}deg) translateX(-10px)`;
+        seg.appendChild(label);
+        wheel.appendChild(seg);
+      });
+    }
+    buildWheel();
+
+    // ===================== QUIZ LOGIC =====================
+    function startQuiz(role) {
+      currentRole = role;
+      currentIndex = 0;
+      spendPoints = 0;
+
+      viewRole.classList.remove('active');
+      viewQuiz.classList.add('active');
+
+      document.getElementById('q-total').innerText = scenarios[role].length;
+      loadScenario();
+    }
+
+    function loadScenario() {
+      const currentSet = scenarios[currentRole];
+      const card = currentSet[currentIndex];
+
+      // Reset card animation
+      cardEl.classList.remove('enter', 'swipe-left', 'swipe-right');
+      void cardEl.offsetWidth; // force reflow
+      cardEl.classList.add('enter');
+
+      document.getElementById('scenario-cat').innerText = card.category;
+      document.getElementById('scenario-text').innerText = card.text;
+      document.getElementById('scenario-amount').innerText = card.amount;
+      document.getElementById('left-label').innerText = card.left;
+      document.getElementById('left-sub').innerText = card.leftSub;
+      document.getElementById('right-label').innerText = card.right;
+      document.getElementById('right-sub').innerText = card.rightSub;
+      document.getElementById('q-current').innerText = currentIndex + 1;
+
+      const progressPct = ((currentIndex) / currentSet.length) * 100;
+      document.getElementById('progress-fill').style.width = progressPct + '%';
+    }
+
+    function answer(isSpendRight) {
+      if (isSpendRight) spendPoints++;
+
+      // Visual feedback
+      cardEl.classList.add(isSpendRight ? 'swipe-right' : 'swipe-left');
+
+      setTimeout(() => {
+        cardEl.classList.remove('swipe-left', 'swipe-right');
+        currentIndex++;
+        const currentSet = scenarios[currentRole];
+
+        if (currentIndex < currentSet.length) {
+          loadScenario();
+        } else {
+          showResult();
+        }
+      }, 350);
+    }
+
+    // ===================== TOUCH SWIPE =====================
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    wrapperEl.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, {passive: true});
+
+    wrapperEl.addEventListener('touchend', e => {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    }, {passive: true});
+
+    function handleSwipe() {
+      const threshold = 60;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > threshold) {
+        if (diff > 0) {
+          answer(true); // Swipe left = spend/invest (right choice)
+        } else {
+          answer(false); // Swipe right = save/skip (left choice)
+        }
+      }
+    }
+
+    // ===================== RESULT =====================
+    function showResult() {
+      viewQuiz.classList.remove('active');
+      viewResult.classList.add('active');
+
+      const total = scenarios[currentRole].length;
+      const ratio = spendPoints / total;
+      let persona;
+
+      if (spendPoints <= 1) {
+        persona = personas[0]; // Fortress Saver
+      } else if (spendPoints <= 3) {
+        persona = personas[1]; // Balanced Strategist
+      } else if (spendPoints <= 5) {
+        persona = personas[2]; // Growth Hustler
+      } else {
+        persona = personas[3]; // Impulse Optimizer
+      }
+
+      document.getElementById('persona-icon').innerText = persona.icon;
+      document.getElementById('persona-title').innerText = persona.title;
+      document.getElementById('persona-desc').innerText = persona.desc;
+      document.getElementById('maybank-feature').innerText = persona.feature;
+      document.getElementById('feature-tag').innerText = persona.featureTag;
+
+      // Trait pills
+      const pillsContainer = document.getElementById('trait-pills');
+      pillsContainer.innerHTML = '';
+      persona.traits.forEach(trait => {
+        const pill = document.createElement('span');
+        pill.className = 'trait-pill';
+        pill.innerText = trait;
+        pillsContainer.appendChild(pill);
+      });
+
+      // Generate code
+      const randomCode = "MB-" + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('claim-code').innerText = randomCode;
+
+      // Confetti
+      setTimeout(() => fireConfetti(), 400);
+    }
+
+    // ===================== WHEEL =====================
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+
+      const wheel = document.getElementById('reward-wheel');
+      const btn = document.getElementById('spin-btn');
+      const result = document.getElementById('wheel-result');
+
+      btn.disabled = true;
+      btn.innerText = "SPINNING...";
+      result.innerText = "";
+
+      const segAngle = 360 / wheelPrizes.length;
+      const winningIndex = Math.floor(Math.random() * wheelPrizes.length);
+      const extraSpins = 5 + Math.floor(Math.random() * 3);
+      const finalAngle = (extraSpins * 360) + (360 - (winningIndex * segAngle) - (segAngle / 2));
+
+      wheel.style.transform = `rotate(${finalAngle}deg)`;
+
+      setTimeout(() => {
+        const prize = wheelPrizes[winningIndex];
+        result.innerText = "🎉 You won: " + prize.label + "!";
+        btn.innerText = "CLAIMED ✓";
+        btn.style.background = "var(--accent-green)";
+        fireConfetti();
+      }, 4200);
+    }
+
+    // ===================== CONFETTI =====================
+    function fireConfetti() {
+      const container = document.getElementById('confetti');
+      const colors = ['#FFC800', '#FFD700', '#FF4757', '#2ED573', '#1E90FF', '#FFFFFF'];
+
+      for (let i = 0; i < 60; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + '%';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.width = (6 + Math.random() * 8) + 'px';
+        c.style.height = (6 + Math.random() * 8) + 'px';
+        c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        c.style.animationDuration = (2 + Math.random() * 2) + 's';
+        c.style.animationDelay = (Math.random() * 0.5) + 's';
+        container.appendChild(c);
+
+        setTimeout(() => c.remove(), 4000);
+      }
+    }
+
+    // ===================== UTILS =====================
+    function resetQuiz() {
+      viewResult.classList.remove('active');
+      viewRole.classList.add('active');
+
+      // Reset wheel
+      const wheel = document.getElementById('reward-wheel');
+      const btn = document.getElementById('spin-btn');
+      const result = document.getElementById('wheel-result');
+      wheel.style.transition = 'none';
+      wheel.style.transform = 'rotate(0deg)';
+      btn.disabled = false;
+      btn.innerText = "SPIN NOW";
+      btn.style.background = "var(--maybank-yellow)";
+      result.innerText = "";
+
+      setTimeout(() => {
+        wheel.style.transition = 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
+      }, 50);
+    }
+
+    function shareResult() {
+      const title = document.getElementById('persona-title').innerText;
+      const text = `I discovered my financial persona: ${title} at the Maybank Swipe & Save Challenge! 🏦✨`;
+
+      if (navigator.share) {
+        navigator.share({ title: 'Maybank Swipe & Save', text: text });
+      } else {
+        navigator.clipboard.writeText(text).then(() => {
+          alert('Result copied to clipboard! Paste it anywhere.');
+        });
+      }
+    }
+  </script>
+</body>
+</html>
